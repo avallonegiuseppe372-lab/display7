@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Untitled</title>
+    
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ambréss Pizzeria Display</title>
+<style>
+body {
+  margin: 0;
+  display: flex;
+  height: 100vh;
+  font-family: Arial, sans-serif;
+  background: #e93222;
+}
+
+.left {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
+  background: #e83c29;
+  color: white;
+  width: 35%;
+  min-width: 300px;
+  padding-top: 3%;
+  box-sizing: border-box;
+  position: relative;
+}
+
+/* LOGO — ancora più piccolo */
+#logo img {
+  width: 72%;           
+  max-width: 240px;     
+  height: auto;
+  object-fit: contain;
+  margin-bottom: 2vh;
+  margin-left: auto;
+  margin-right: auto;
+  display: block;
+}
+
+/* Immagine sotto logo — ancora più grande e centrata */
+#immagine-sotto-logo {
+  display: block;
+  width: 96%;
+  max-width: 370px;
+  height: auto;
+  margin: 0 auto 2vh auto;
+}
+
+/* CONTATORE — ancora più grande */
+#numero {
+  font-family: 'Arial Black', sans-serif;
+  font-size: 18vw;
+  font-weight: 900;
+  text-shadow: 0 0 15px #ffffff, 0 0 30px #000000, 0 0 45px rgba(0,0,0,0.5);
+  margin: 0;
+  margin-top: 2vh;
+  text-align: center;
+}
+
+.divider {
+  width: 4px;
+  background: #000000;
+}
+
+.right {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  background-image: url("https://i.postimg.cc/0Qs7gMCb/giusto.png");
+  background-size: cover;
+  background-position: center;
+  position: relative;
+}
+
+#main-image {
+  max-width: 100vw;
+  max-height: 100vh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  object-position: center;
+  transition: opacity 1.5s ease-in-out;
+  display: block;
+  margin: 0 auto;
+}
+
+#audioBeep {
+  display: none;
+}
+
+#waiting {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  color: white;
+  font-size: 3em;
+  background: #d92b2d;
+  position: absolute;
+  left: 0; top: 0; width: 100vw; height: 100vh;
+  z-index: 2;
+  text-shadow: 0 0 15px #000;
+}
+</style>
+</head>
+<body>
+
+<div id="waiting">Attendi: Scegli la modalità dal controller!</div>
+
+<div class="left" id="displayLeft">
+  <div id="logo">
+    <img src="https://i.postimg.cc/284BpKR8/Progetto-senza-titolo-(2).gif" alt="Logo Ambréss">
+  </div>
+  <img id="immagine-sotto-logo" src="https://i.postimg.cc/jd2htv5d/download-removebg-preview.png" alt="immagine sotto logo">
+  <div id="numero">01</div>
+</div>
+
+<div class="divider" id="displayDivider"></div>
+
+<div class="right">
+  <img id="main-image" src="" alt="Slideshow">
+</div>
+
+<audio id="audioBeep">
+  <source src="https://github.com/nancyloffredo87-hub/beep/blob/3d81741adeb9ac9edbe2b4c755bb0f2ebedacd8a/WhatsApp%20Audio%202025-11-14%20at%2011.12.49.mpeg?raw=true" type="audio/mpeg">
+</audio>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyBmqbjRSvefCr43X1AfWFBgpljU4XhNItc",
+  authDomain: "ambress-display.firebaseapp.com",
+  databaseURL: "https://ambress-display-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "ambress-display",
+  storageBucket: "ambress-display.firebasestorage.app",
+  messagingSenderId: "3096916567",
+  appId: "1:3096916567:web:fe04981e9d3623a2306912",
+  measurementId: "G-PXF4M3HMFT"
+};
+firebase.initializeApp(firebaseConfig);
+const database = firebase.database();
+const turnoRef = database.ref('turno');
+const modalitaRef = database.ref("modalitaDisplay");
+
+/* SOLO LE DUE IMMAGINI MENU */
+const menuImmagini = [
+  "https://github.com/nancyloffredo87-hub/MENU/raw/5906fedfa6e5b466614829df73b433b9a5bfbcc4/menu%2010_15.png",
+  "https://github.com/nancyloffredo87-hub/MENU/raw/5906fedfa6e5b466614829df73b433b9a5bfbcc4/MENU35.png"
+];
+
+let menuIdx = 0;
+let menuTimeout = null;
+
+function mostraMenuSlides() {
+  function nextImg() {
+    mainImage.style.transition = "opacity 1.5s";
+    mainImage.style.opacity = 0;
+    setTimeout(() => {
+      mainImage.src = menuImmagini[menuIdx];
+      mainImage.style.maxWidth = "100vw";
+      mainImage.style.maxHeight = "100vh";
+      mainImage.style.width = "100%";
+      mainImage.style.height = "100%";
+      mainImage.style.objectFit = "contain";
+      mainImage.style.position = "static";
+      mainImage.style.margin = "auto";
+      mainImage.style.opacity = 1;
+      menuIdx = (menuIdx + 1) % menuImmagini.length;
+      menuTimeout = setTimeout(nextImg, 30000);
+    }, 1300);
+  }
+  nextImg();
+}
+
+const immagini = [
+  { url: "https://i.postimg.cc/pX2R6Wb7/menu.png", durata: 10000 },
+  { url: "https://i.postimg.cc/qq831kKX/manu22.png", durata: 10000 },
+  { url: "https://i.postimg.cc/P5rs2Cj7/diavol.png", durata: 5000 },
+  { url: "https://i.postimg.cc/9Q83ScXj/fritto.png", durata: 5000 },
+  { url: "https://i.postimg.cc/L8Cd7m4F/fung.png", durata: 5000 },
+  { url: "https://i.postimg.cc/CxPytwMS/margh.png", durata: 5000 },
+  { url: "https://i.postimg.cc/hGXFRNhn/marinara.png", durata: 5000 },
+  { url: "https://i.postimg.cc/63r8xBWh/nut2.png", durata: 5000 },
+  { url: "https://i.postimg.cc/W4dRcxts/prov.png", durata: 5000 },
+  { url: "https://i.postimg.cc/43YCRjnN/sals.png", durata: 5000 },
+  { url: "https://i.postimg.cc/rmRZjY9S/scarole-3.png", durata: 15000 },
+  { url: "https://i.postimg.cc/gj5FM6CD/wurstel-1.png", durata: 5000 }
+];
+
+let index = 0;
+let slideTimeout = null;
+const mainImage = document.getElementById("main-image");
+const numeroDisplay = document.getElementById('numero');
+const beep = document.getElementById("audioBeep");
+let ultimo = null;
+
+function cambiaImmagine() {
+  mainImage.style.opacity = 0;
+  setTimeout(() => {
+    mainImage.src = immagini[index].url;
+    mainImage.style.width = (index === 0 || index === 1) ? "63%" : "67%";
+    mainImage.style.height = "";
+    mainImage.style.objectFit = "contain";
+    mainImage.style.position = "relative";
+    mainImage.style.margin = "";
+    mainImage.style.opacity = 1;
+    slideTimeout = setTimeout(cambiaImmagine, immagini[index].durata);
+    index = (index + 1) % immagini.length;
+  }, 1000);
+}
+
+function resetSlideshow() {
+  clearTimeout(slideTimeout);
+  clearTimeout(menuTimeout);
+}
+
+modalitaRef.on("value", snap => {
+  const modalita = snap.val();
+  resetSlideshow();
+  if (!modalita || modalita === "") {
+    document.getElementById("displayLeft").style.display = "none";
+    document.getElementById("displayDivider").style.display = "none";
+    mainImage.style.display = "none";
+    document.getElementById("waiting").style.display = "flex";
+    return;
+  }
+
+  document.getElementById("waiting").style.display = "none";
+  mainImage.style.display = "";
+  if (modalita === "menu") {
+    document.getElementById("displayLeft").style.display = "none";
+    document.getElementById("displayDivider").style.display = "none";
+    menuIdx = 0;
+    mostraMenuSlides();
+  } else if (modalita === "contatore") {
+    document.getElementById("displayLeft").style.display = "";
+    document.getElementById("displayDivider").style.display = "";
+    index = 0;
+    mainImage.style.width = "63%";
+    mainImage.style.height = "";
+    mainImage.style.objectFit = "contain";
+    mainImage.style.position = "relative";
+    mainImage.style.margin = "";
+    mainImage.src = immagini[0].url;
+    setTimeout(cambiaImmagine, immagini[0].durata);
+  }
+});
+
+turnoRef.on("value", snap => {
+  let nuovo = snap.val().toString().padStart(2,"0");
+  if (ultimo !== null && ultimo !== nuovo) {
+    beep.currentTime = 0;
+    beep.play();
+  }
+  numeroDisplay.textContent = nuovo;
+  ultimo = nuovo;
+});
+</script>
+</body>
+</html>
+    
+  </body>
+  
+</html>
